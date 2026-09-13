@@ -1,0 +1,29 @@
+# 모든 검색엔진 크롤러의 수집을 거부합니다.
+User-agent: *
+Disallow: /
+
+# 네이버
+User-agent: Yeti
+Disallow: /
+
+# 다음
+User-agent: Daum
+Disallow: /
+User-agent: Daumoa
+Disallow: /
+
+# 구글
+User-agent: Googlebot
+Disallow: /
+User-agent: Googlebot-Image
+Disallow: /
+
+# 빙
+User-agent: bingbot
+Disallow: /
+
+# AI 크롤러
+User-agent: GPTBot
+Disallow: /
+User-agent: CCBot
+Disallow: /
