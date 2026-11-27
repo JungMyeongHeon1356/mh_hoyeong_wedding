@@ -50,6 +50,7 @@ body{
   line-height:1.9;
   letter-spacing:-0.01em;
   -webkit-font-smoothing:antialiased;
+  word-break:keep-all;overflow-wrap:break-word;
 }
 .wrap{
   max-width:var(--maxw);
@@ -223,6 +224,8 @@ table.cal td.mark span{
   font-size:12px;letter-spacing:.14em;color:var(--accent);margin-bottom:9px;
 }
 .info-item dd{font-size:13.5px;color:var(--ink-soft);line-height:1.95;}
+.info-item dd p b{white-space:nowrap;}
+.info-item dd .tr-sub{font-size:12.5px;color:var(--ink-faint);margin-top:4px;}
 
 /* ---------- 마음 전하실 곳 ---------- */
 .gift{background:var(--surface);}
@@ -238,7 +241,7 @@ table.cal td.mark span{
 .acc-head .chev{transition:transform .3s;color:var(--ink-faint);font-size:11px;}
 .acc.open .acc-head .chev{transform:rotate(180deg);}
 .acc-body{max-height:0;overflow:hidden;transition:max-height .35s ease;}
-.acc.open .acc-body{max-height:260px;}
+.acc.open .acc-body{max-height:460px;}
 .acc-inner{padding:2px 20px 20px;}
 .bank-row{
   display:flex;align-items:center;justify-content:space-between;gap:12px;
@@ -246,6 +249,8 @@ table.cal td.mark span{
 }
 .bank-info{font-size:13px;color:var(--ink-soft);line-height:1.7;}
 .bank-info b{display:block;color:var(--ink);font-weight:400;font-size:13.5px;letter-spacing:.02em;}
+.bank-info .num{white-space:nowrap;}
+.bank-info .role{display:inline-block;min-width:40px;font-size:11.5px;color:var(--accent);letter-spacing:.04em;}
 .copy-btn{
   flex-shrink:0;padding:8px 13px;font-size:11.5px;border:1px solid var(--accent);
   background:none;color:var(--accent);cursor:pointer;font-family:inherit;
@@ -411,7 +416,10 @@ footer{
       </div>
       <div class="info-item">
         <dt>대중교통</dt>
-        <dd>추후 안내드리겠습니다.</dd>
+        <dd>
+          <p>시내버스 <b>101 · 105 · 114번</b> 승차<br><b>‘구성3리.메리다웨딩컨벤션’</b> 정류장 하차</p>
+          <p class="tr-sub">청주시외버스터미널에서는 ‘시외버스터미널’ 정류장,<br>청주대정류소에서는 ‘청주대학교.뉴시스’ 정류장에서 승차</p>
+        </dd>
       </div>
       <div class="info-item">
         <dt>안내 말씀</dt>
@@ -435,8 +443,8 @@ footer{
       <div class="acc-body"><div class="acc-inner">
         <div class="bank-row">
           <div class="bank-info">
-            <b>정명헌</b>
-            우리은행 1002-063-006766
+            <b><span class="role">신랑</span>정명헌</b>
+            우리은행 <span class="num">1002-063-006766</span>
           </div>
           <button class="copy-btn" data-copy="1002063006766" data-label="계좌번호가">복사</button>
         </div>
@@ -448,10 +456,24 @@ footer{
       <div class="acc-body"><div class="acc-inner">
         <div class="bank-row">
           <div class="bank-info">
-            <b>곽호영</b>
-            신한은행 110-176-065321
+            <b><span class="role">신부</span>곽호영</b>
+            신한은행 <span class="num">110-176-065321</span>
           </div>
           <button class="copy-btn" data-copy="110176065321" data-label="계좌번호가">복사</button>
+        </div>
+        <div class="bank-row">
+          <div class="bank-info">
+            <b><span class="role">아버지</span>곽남신</b>
+            농협 <span class="num">40114852024861</span>
+          </div>
+          <button class="copy-btn" data-copy="40114852024861" data-label="계좌번호가">복사</button>
+        </div>
+        <div class="bank-row">
+          <div class="bank-info">
+            <b><span class="role">어머니</span>신봉숙</b>
+            농협 <span class="num">173555-56-014463</span>
+          </div>
+          <button class="copy-btn" data-copy="17355556014463" data-label="계좌번호가">복사</button>
         </div>
       </div></div>
     </div>
