@@ -191,7 +191,13 @@ table.cal td.mark span{
 .lb.on{display:flex;}
 .lb,.lb *{touch-action:none;}
 .lb img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;}
-.lb img{max-width:100%;max-height:86vh;object-fit:contain;}
+.lb-stage{position:absolute;inset:0;overflow:hidden;}
+.lb-track{display:flex;width:300%;height:100%;transform:translate3d(-33.3333%,0,0);will-change:transform;}
+.lb-track.anim{transition:transform .28s cubic-bezier(.22,.8,.3,1);}
+.lb-slide{width:33.3333%;height:100%;flex:none;display:flex;align-items:center;justify-content:center;padding:60px 12px 64px;}
+.lb-slide img{max-width:100%;max-height:100%;object-fit:contain;display:block;}
+.lb-count{position:absolute;left:0;right:0;bottom:22px;text-align:center;color:#fff;opacity:.75;font-size:13px;letter-spacing:.12em;pointer-events:none;z-index:2;}
+.lb-close,.lb-nav{z-index:2;}
 .lb-close{
   position:absolute;top:18px;right:20px;width:38px;height:38px;border:0;background:none;
   color:#fff;font-size:26px;line-height:1;cursor:pointer;opacity:.8;
@@ -208,7 +214,15 @@ table.cal td.mark span{
 .venue-name{font-size:18px;letter-spacing:.04em;margin-bottom:7px;}
 .venue-hall{font-size:13.5px;color:var(--accent);letter-spacing:.05em;margin-bottom:16px;}
 .venue-addr{font-size:13.5px;color:var(--ink-soft);line-height:1.85;}
-.map-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;}
+.map-box{position:relative;height:220px;margin-bottom:10px;border:1px solid var(--line);background:#EDE9E2;overflow:hidden;cursor:pointer;z-index:0;}
+.map-box.off{display:none;}
+.map-pin{position:relative;}
+.map-pin i{position:absolute;left:-11px;top:-28px;width:22px;height:22px;border-radius:50% 50% 50% 0;background:#B4523A;transform:rotate(-45deg);box-shadow:0 2px 6px rgba(0,0,0,.3);}
+.map-pin i:after{content:'';position:absolute;left:7px;top:7px;width:8px;height:8px;border-radius:50%;background:#fff;}
+.map-pin b{position:absolute;left:0;top:4px;transform:translateX(-50%);white-space:nowrap;font-size:12px;font-weight:500;color:#2C2A27;background:rgba(255,255,255,.92);padding:2px 8px;border-radius:10px;box-shadow:0 1px 4px rgba(0,0,0,.18);}
+.map-box .leaflet-control-attribution{font-size:9px;background:rgba(255,255,255,.75);}
+.map-btns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px;}
+.map-btns .btn{padding:13px 4px;font-size:12.5px;}
 .btn{
   display:flex;align-items:center;justify-content:center;gap:6px;
   padding:14px 10px;border:1px solid var(--line);background:var(--surface);
@@ -277,9 +291,96 @@ footer{
   letter-spacing:.02em;
 }
 .toast.on{opacity:1;transform:translate(-50%,0);}
+
+/* ---------- 인트로(붓글씨) ---------- */
+.intro{position:fixed;inset:0;z-index:300;background:var(--bg);display:flex;align-items:center;justify-content:center;
+  transition:opacity .9s ease;}
+.intro.out{opacity:0;pointer-events:none;}
+.intro canvas{width:min(80vw,340px);height:auto;display:block;margin-top:-6vh;}
+html.intro-on,html.intro-on body{overflow:hidden;height:100%;}
+html.intro-on .reveal.on{opacity:0;transform:translateY(22px);}
+
+/* ---------- 연락하기 ---------- */
+.contact-open{display:flex;margin:38px auto 0;padding:13px 26px;}
+.sheet-dim{position:fixed;inset:0;z-index:120;background:rgba(28,26,24,.55);display:none;align-items:flex-end;justify-content:center;}
+.sheet-dim.on{display:flex;}
+.sheet{width:100%;max-width:var(--maxw);background:var(--surface);border-radius:14px 14px 0 0;padding:26px 24px 30px;
+  max-height:86vh;overflow:auto;animation:sheetUp .28s ease;}
+@keyframes sheetUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.sheet h3{font-size:16px;font-weight:400;text-align:center;letter-spacing:.06em;margin-bottom:6px;}
+.sheet .sub{font-size:12px;color:var(--ink-faint);text-align:center;margin-bottom:18px;}
+.sheet .grp{font-size:11.5px;letter-spacing:.14em;color:var(--accent);margin:18px 0 4px;}
+.c-row{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-top:1px solid var(--line);}
+.c-row .who{font-size:14px;color:var(--ink);}
+.c-row .who span{display:inline-block;min-width:56px;font-size:11.5px;color:var(--accent);letter-spacing:.04em;}
+.c-call{width:40px;height:40px;border-radius:50%;border:1px solid var(--accent);background:none;color:var(--accent);
+  cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.c-call svg{width:16px;height:16px;}
+.sheet .close{display:block;width:100%;margin-top:22px;padding:13px;border:1px solid var(--line);background:var(--bg);
+  color:var(--ink-soft);font-family:inherit;font-size:13px;cursor:pointer;border-radius:2px;}
+.ask-dim{position:fixed;inset:0;z-index:130;background:rgba(28,26,24,.55);display:none;align-items:center;justify-content:center;padding:30px;}
+.ask-dim.on{display:flex;}
+.ask{width:100%;max-width:300px;background:var(--surface);border-radius:10px;padding:26px 22px 18px;text-align:center;}
+.ask p{font-size:14.5px;color:var(--ink);line-height:1.8;}
+.ask .num{font-size:15px;letter-spacing:.06em;color:var(--ink-soft);margin:6px 0 20px;}
+.ask .btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.ask button{padding:13px 6px;font-family:inherit;font-size:13.5px;border-radius:2px;cursor:pointer;border:1px solid var(--line);background:var(--bg);color:var(--ink-soft);}
+.ask .ok{background:var(--accent);border-color:var(--accent);color:#fff;}
+
+/* ---------- 함께한 시간 ---------- */
+.together{background:var(--bg);text-align:center;}
+.together .sec-title{margin-bottom:22px;}
+.together .since{font-size:12.5px;color:var(--ink-faint);letter-spacing:.06em;margin-bottom:14px;}
+.together .cnt{font-size:16px;color:var(--ink);letter-spacing:.02em;line-height:1.9;font-variant-numeric:tabular-nums;}
+.together .cnt b{font-weight:400;color:var(--accent);font-size:19px;margin:0 1px 0 5px;}
+.together .cnt b:first-child{margin-left:0;}
+
+/* ---------- 상단 바 · 떠 있는 버튼 ---------- */
+.topbar{
+  position:fixed;top:0;left:50%;width:100%;max-width:var(--maxw);height:46px;z-index:50;
+  transform:translate(-50%,-100%);transition:transform .3s ease;
+  background:rgba(250,248,245,.94);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:center;
+}
+.topbar.on{transform:translate(-50%,0);}
+.tb-names{font-size:14px;letter-spacing:.08em;color:var(--ink);}
+.tb-names i{font-style:normal;color:#C98A7B;font-size:11px;margin:0 5px;position:relative;top:-1px;}
+.bgm-btn{
+  position:fixed;top:5px;right:max(8px,calc(50% - var(--maxw)/2 + 8px));z-index:51;
+  width:36px;height:36px;border:0;border-radius:50%;background:rgba(255,255,255,.72);
+  color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 1px 6px rgba(0,0,0,.12);
+}
+.bgm-btn[hidden]{display:none;}
+.bgm-btn svg{width:17px;height:17px;}
+.bgm-btn .slash{display:none;}
+.bgm-btn.off{color:var(--ink-faint);}
+.bgm-btn.off .slash{display:block;}
+.fab{
+  position:fixed;right:max(14px,calc(50% - var(--maxw)/2 + 14px));bottom:22px;z-index:50;
+  display:flex;flex-direction:column;gap:10px;opacity:0;transform:translateY(12px);
+  pointer-events:none;transition:opacity .3s,transform .3s;
+}
+.fab.on{opacity:1;transform:none;pointer-events:auto;}
+.fab button{
+  width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.94);
+  color:var(--ink-soft);cursor:pointer;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 2px 10px rgba(0,0,0,.10);
+}
+.fab svg{width:17px;height:17px;}
+body.lb-open .topbar,body.lb-open .fab,body.lb-open .bgm-btn{visibility:hidden;}
 </style>
 </head>
 <body>
+<!-- 인트로: "저희 결혼합니다" 붓글씨가 한 획씩 써진다 -->
+<div class="intro" id="intro"><canvas id="introCv" width="1000" height="257" aria-label="저희 결혼합니다"></canvas></div>
+<script>
+/* 같은 탭에서 이미 본 경우에는 인트로를 건너뛴다 */
+(function(){var seen=false;try{seen=sessionStorage.getItem('introSeen')==='1';}catch(e){}
+var rm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+var el=document.getElementById('intro');
+if(seen||rm){el.parentNode.removeChild(el);}else{document.documentElement.classList.add('intro-on');}})();
+</script>
 <div class="wrap">
 
   <!-- ============ HERO ============ -->
@@ -347,6 +448,7 @@ footer{
         <span class="child serif">호영</span>
       </div>
     </div>
+    <button class="btn contact-open reveal" id="contactOpen">연락하기</button>
   </section>
 
   <!-- ============ 캘린더 ============ -->
@@ -403,9 +505,12 @@ footer{
       <div class="venue-addr">충청북도 청주시 청원구 내수읍<br>충청대로 400</div>
     </div>
 
+    <div class="map-box reveal" id="map" data-lat="36.6863454" data-lng="127.5109546" data-name="메리다웨딩컨벤션" role="img" aria-label="예식장 위치 지도"></div>
+
     <div class="map-btns reveal">
-      <a class="btn" href="https://map.naver.com/p/search/%EB%A9%94%EB%A6%AC%EB%8B%A4%EC%9B%A8%EB%94%A9%EC%BB%A8%EB%B2%A4%EC%85%98" target="_blank" rel="noopener">네이버 지도</a>
-      <a class="btn" href="https://map.kakao.com/?q=%EB%A9%94%EB%A6%AC%EB%8B%A4%EC%9B%A8%EB%94%A9%EC%BB%A8%EB%B2%A4%EC%85%98" target="_blank" rel="noopener">카카오맵</a>
+      <a class="btn" id="navTmap" href="tmap://route?goalname=%EB%A9%94%EB%A6%AC%EB%8B%A4%EC%9B%A8%EB%94%A9%EC%BB%A8%EB%B2%A4%EC%85%98&goalx=127.5109546&goaly=36.6863454">티맵</a>
+      <a class="btn" id="navKakao" href="https://map.kakao.com/link/to/%EB%A9%94%EB%A6%AC%EB%8B%A4%EC%9B%A8%EB%94%A9%EC%BB%A8%EB%B2%A4%EC%85%98,36.6863454,127.5109546" target="_blank" rel="noopener">카카오맵</a>
+      <a class="btn" id="navNaver" href="https://map.naver.com/p/search/%EB%A9%94%EB%A6%AC%EB%8B%A4%EC%9B%A8%EB%94%A9%EC%BB%A8%EB%B2%A4%EC%85%98" data-app="nmap://route/car?dlat=36.6863454&dlng=127.5109546&dname=%EB%A9%94%EB%A6%AC%EB%8B%A4%EC%9B%A8%EB%94%A9%EC%BB%A8%EB%B2%A4%EC%85%98&appname=jungmyeongheon1356.github.io" target="_blank" rel="noopener">네이버지도</a>
     </div>
     <button class="btn btn-wide reveal" data-copy="충청북도 청주시 청원구 내수읍 충청대로 400" data-label="주소가">주소 복사하기</button>
 
@@ -480,6 +585,14 @@ footer{
   </section>
 
   <!-- ============ FOOTER ============ -->
+  <!-- ============ 함께한 시간 ============ -->
+  <section class="together">
+    <div class="eyebrow reveal">Together</div>
+    <h2 class="sec-title serif reveal">함께한 시간</h2>
+    <div class="since reveal">2019. 05. 17 부터</div>
+    <div class="cnt serif reveal" id="together" data-since="2019-05-17"></div>
+  </section>
+
   <footer>
     <div class="foot-names serif">정명헌 · 곽호영</div>
     <div class="foot-date latin">2027 . 03 . 07</div>
@@ -494,11 +607,46 @@ footer{
 <div class="lb" id="lb">
   <button class="lb-close" id="lbClose">&times;</button>
   <button class="lb-nav lb-prev" id="lbPrev">&#8249;</button>
-  <img id="lbImg" src="" alt="">
+  <div class="lb-stage" id="lbStage">
+    <div class="lb-track" id="lbTrack">
+      <div class="lb-slide"><img id="lbImgPrev" src="" alt=""></div>
+      <div class="lb-slide"><img id="lbImg" src="" alt=""></div>
+      <div class="lb-slide"><img id="lbImgNext" src="" alt=""></div>
+    </div>
+  </div>
   <button class="lb-nav lb-next" id="lbNext">&#8250;</button>
+  <div class="lb-count" id="lbCount"></div>
 </div>
 
+<!-- 연락하기 -->
+<div class="sheet-dim" id="contact">
+  <div class="sheet" role="dialog" aria-label="연락하기">
+    <h3 class="serif">연락하기</h3>
+    <div class="sub">전화 버튼을 누르면 확인 후 연결됩니다</div>
+    <div class="grp">신랑 측</div>
+      <div class="c-row"><div class="who"><span>신랑</span>정명헌</div><button class="c-call" data-name="정명헌" data-k="NjUzMTY4NDIwMTA=" aria-label="정명헌 님께 전화"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6.6 3.5h3l1.5 4-2 1.4a12 12 0 0 0 6 6l1.4-2 4 1.5v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.6 5.700A2 2 0 0 1 6.6 3.5z"/></svg></button></div>
+      <div class="c-row"><div class="who"><span>아버지</span>정용식</div><button class="c-call" data-name="정용식" data-k="NjUzMTY2NzMwMTA=" aria-label="정용식 님께 전화"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6.6 3.5h3l1.5 4-2 1.4a12 12 0 0 0 6 6l1.4-2 4 1.5v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.6 5.700A2 2 0 0 1 6.6 3.5z"/></svg></button></div>
+      <div class="c-row"><div class="who"><span>어머니</span>김은애</div><button class="c-call" data-name="김은애" data-k="OTM5NDkzMzcwMTA=" aria-label="김은애 님께 전화"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6.6 3.5h3l1.5 4-2 1.4a12 12 0 0 0 6 6l1.4-2 4 1.5v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.6 5.700A2 2 0 0 1 6.6 3.5z"/></svg></button></div>
+    <div class="grp">신부 측</div>
+      <div class="c-row"><div class="who"><span>신부</span>곽호영</div><button class="c-call" data-name="곽호영" data-k="NzEwMTEwNjYwMTA=" aria-label="곽호영 님께 전화"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6.6 3.5h3l1.5 4-2 1.4a12 12 0 0 0 6 6l1.4-2 4 1.5v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.6 5.700A2 2 0 0 1 6.6 3.5z"/></svg></button></div>
+      <div class="c-row"><div class="who"><span>아버지</span>곽남신</div><button class="c-call" data-name="곽남신" data-k="MjkxOTUyNDkwMTA=" aria-label="곽남신 님께 전화"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6.6 3.5h3l1.5 4-2 1.4a12 12 0 0 0 6 6l1.4-2 4 1.5v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.6 5.700A2 2 0 0 1 6.6 3.5z"/></svg></button></div>
+      <div class="c-row"><div class="who"><span>어머니</span>신봉숙</div><button class="c-call" data-name="신봉숙" data-k="ODcyMjU4MjgwMTA=" aria-label="신봉숙 님께 전화"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6.6 3.5h3l1.5 4-2 1.4a12 12 0 0 0 6 6l1.4-2 4 1.5v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.6 5.700A2 2 0 0 1 6.6 3.5z"/></svg></button></div>
+    <button class="close" id="contactClose">닫기</button>
+  </div>
+</div>
+<div class="ask-dim" id="ask"><div class="ask" role="alertdialog"><p id="askMsg"></p><div class="num" id="askNum"></div><div class="btns"><button id="askNo">취소</button><button class="ok" id="askYes">전화 걸기</button></div></div></div>
 <div class="toast" id="toast"></div>
+
+<!-- 상단 바 · 음악 버튼 · 떠 있는 버튼 -->
+<div class="topbar" id="topbar"><span class="tb-names serif">명헌<i>♥</i>호영</span></div>
+<button class="bgm-btn off" id="bgmBtn" hidden aria-label="배경음악 켜기/끄기">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/><path class="slash" d="M4 4l16 16"/></svg>
+</button>
+<div class="fab" id="fab">
+  <button id="fabShare" aria-label="공유하기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.7l7.4-4.4M8.3 13.3l7.4 4.4"/></svg></button>
+  <button id="fabTop" aria-label="맨 위로"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14l6-6 6 6"/></svg></button>
+</div>
+<audio id="bgm" loop preload="none"></audio>
 
 <script>
 (function(){
@@ -571,13 +719,60 @@ footer{
   /* ---- 갤러리 라이트박스 ---- */
   var imgs = [].slice.call(document.querySelectorAll('#grid .cell img'));
   var lb = document.getElementById('lb'), lbImg = document.getElementById('lbImg'), cur = 0;
-  function open(i){ cur=(i+imgs.length)%imgs.length; lbImg.src = imgs[cur].getAttribute('data-full') || imgs[cur].src; lb.classList.add('on'); document.body.style.overflow='hidden'; }
-  function close(){ lb.classList.remove('on'); document.body.style.overflow=''; }
+  var lbTrack = document.getElementById('lbTrack'), lbStage = document.getElementById('lbStage');
+  var lbImgPrev = document.getElementById('lbImgPrev'), lbImgNext = document.getElementById('lbImgNext');
+  var lbCount = document.getElementById('lbCount'), lbBusy = false;
+  function full(i){ var im = imgs[(i+imgs.length)%imgs.length]; return im.getAttribute('data-full') || im.src; }
+  function setSrc(el, src){ if(el.getAttribute('src') !== src) el.setAttribute('src', src); }
+  function render(){
+    lbTrack.classList.remove('anim');
+    lbTrack.style.transform = '';
+    setSrc(lbImg, full(cur)); setSrc(lbImgPrev, full(cur-1)); setSrc(lbImgNext, full(cur+1));
+    lbCount.textContent = (cur+1) + ' / ' + imgs.length;
+    lbBusy = false;
+  }
+  function open(i){ cur=(i+imgs.length)%imgs.length; render(); lb.classList.add('on'); document.body.classList.add('lb-open'); document.body.style.overflow='hidden'; }
+  function close(){ lb.classList.remove('on'); document.body.classList.remove('lb-open'); document.body.style.overflow=''; }
+  /* dir: +1 다음 장, -1 이전 장. 옆으로 밀려 넘어간 뒤 가운데 칸을 새 사진으로 바꾼다 */
+  function go(dir){
+    if(lbBusy || imgs.length < 2) return;
+    lbBusy = true;
+    lbTrack.classList.add('anim');
+    lbTrack.style.transform = 'translate3d(' + (dir > 0 ? '-66.6667%' : '0%') + ',0,0)';
+    var done = false;
+    function fin(){ if(done) return; done = true; lbTrack.removeEventListener('transitionend', fin); cur=(cur+dir+imgs.length)%imgs.length; render(); }
+    lbTrack.addEventListener('transitionend', fin);
+    setTimeout(fin, 380);
+  }
   imgs.forEach(function(im,i){ im.parentElement.addEventListener('click', function(){ open(i); }); });
   document.getElementById('lbClose').addEventListener('click', close);
-  document.getElementById('lbPrev').addEventListener('click', function(e){ e.stopPropagation(); open(cur-1); });
-  document.getElementById('lbNext').addEventListener('click', function(e){ e.stopPropagation(); open(cur+1); });
-  lb.addEventListener('click', function(e){ if(e.target===lb) close(); });
+  document.getElementById('lbPrev').addEventListener('click', function(e){ e.stopPropagation(); go(-1); });
+  document.getElementById('lbNext').addEventListener('click', function(e){ e.stopPropagation(); go(1); });
+  /* 손가락으로 밀어서 넘기기 */
+  var sx = 0, sy = 0, dx = 0, drag = false, moved = false;
+  lbStage.addEventListener('touchstart', function(e){
+    if(e.touches.length !== 1 || lbBusy){ drag = false; return; }
+    sx = e.touches[0].clientX; sy = e.touches[0].clientY; dx = 0; drag = true; moved = false;
+    lbTrack.classList.remove('anim');
+  }, {passive:true});
+  lbStage.addEventListener('touchmove', function(e){
+    if(!drag || e.touches.length !== 1) return;
+    dx = e.touches[0].clientX - sx;
+    if(Math.abs(dx) > 6) moved = true;
+    lbTrack.style.transform = 'translate3d(calc(-33.3333% + ' + dx + 'px),0,0)';
+  }, {passive:true});
+  function endDrag(){
+    if(!drag) return; drag = false;
+    var w = lbStage.clientWidth || 320;
+    if(Math.abs(dx) > Math.min(70, w*0.18)){ go(dx < 0 ? 1 : -1); }
+    else { lbTrack.classList.add('anim'); lbTrack.style.transform = ''; }
+  }
+  lbStage.addEventListener('touchend', endDrag);
+  lbStage.addEventListener('touchcancel', endDrag);
+  lb.addEventListener('click', function(e){
+    if(moved){ moved = false; return; }
+    if(e.target===lb || e.target===lbStage || (e.target.classList && e.target.classList.contains('lb-slide'))) close();
+  });
   /* 크게 보기 화면에서는 확대/축소(두 손가락 벌리기, 두 번 탭)를 막는다 */
   ['gesturestart','gesturechange','gestureend'].forEach(function(t){
     lb.addEventListener(t, function(e){ e.preventDefault(); }, {passive:false});
@@ -589,16 +784,196 @@ footer{
   document.addEventListener('keydown', function(e){
     if(!lb.classList.contains('on')) return;
     if(e.key==='Escape') close();
-    if(e.key==='ArrowLeft') open(cur-1);
-    if(e.key==='ArrowRight') open(cur+1);
+    if(e.key==='ArrowLeft') go(-1);
+    if(e.key==='ArrowRight') go(1);
   });
 
   /* ---- 공유 ---- */
-  document.getElementById('shareBtn').addEventListener('click', function(){
+  function share(){
     var data = { title:'정명헌 ♥ 곽호영 결혼합니다', text:'2027년 3월 7일 일요일 오전 11시 30분 · 메리다웨딩컨벤션', url: location.href };
     if(navigator.share){ navigator.share(data).catch(function(){}); }
     else { copyText(location.href).then(function(){ showToast('링크가 복사되었습니다'); }); }
+  }
+  document.getElementById('shareBtn').addEventListener('click', share);
+  document.getElementById('fabShare').addEventListener('click', share);
+
+  /* ---- 상단 바 · 떠 있는 버튼 ---- */
+  var topbar = document.getElementById('topbar'), fab = document.getElementById('fab');
+  var hero = document.querySelector('.hero-photo');
+  function onScroll(){
+    var y = window.pageYOffset || document.documentElement.scrollTop || 0;
+    var limit = hero ? hero.offsetHeight - 60 : 300;
+    topbar.classList.toggle('on', y > limit);
+    fab.classList.toggle('on', y > limit);
+  }
+  window.addEventListener('scroll', onScroll, {passive:true}); onScroll();
+  document.getElementById('fabTop').addEventListener('click', function(){
+    try{ window.scrollTo({top:0, behavior:'smooth'}); }catch(e){ window.scrollTo(0,0); }
   });
+
+  /* ---- 길안내 앱 버튼 ---- */
+  var isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  /* 앱 주소를 먼저 열어 보고, 잠시 뒤에도 화면이 그대로면 앱이 없는 것으로 보고 대신할 동작을 한다 */
+  function openApp(appUrl, fallback){
+    var t = Date.now();
+    setTimeout(function(){ if(!document.hidden && Date.now() - t < 2600) fallback(); }, 1600);
+    location.href = appUrl;
+  }
+  document.getElementById('navTmap').addEventListener('click', function(e){
+    e.preventDefault();
+    if(!isMobile){ showToast('티맵은 휴대폰에서 눌러 주세요'); return; }
+    openApp(this.getAttribute('href'), function(){ showToast('티맵 앱이 설치되어 있지 않습니다'); });
+  });
+  document.getElementById('navNaver').addEventListener('click', function(e){
+    if(!isMobile) return;               /* PC에서는 웹 지도를 그대로 연다 */
+    e.preventDefault();
+    var web = this.getAttribute('href');
+    openApp(this.getAttribute('data-app'), function(){ location.href = web; });
+  });
+
+  /* ---- 지도 ---- */
+  (function(){
+    var box = document.getElementById('map');
+    if(!box) return;
+    var kakao = document.getElementById('navKakao').getAttribute('href');
+    box.addEventListener('click', function(){ window.open(kakao, '_blank'); });
+    function init(){
+      if(!window.L){ box.classList.add('off'); return; }
+      var lat = +box.getAttribute('data-lat'), lng = +box.getAttribute('data-lng');
+      var map = L.map(box, { center:[lat,lng], zoom:16, zoomControl:false, dragging:false, touchZoom:false,
+        scrollWheelZoom:false, doubleClickZoom:false, boxZoom:false, keyboard:false, tap:false });
+      var bad = 0, good = 0;
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom:19,
+        attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>' })
+        .on('tileload', function(){ good++; })
+        .on('tileerror', function(){ bad++; if(bad >= 4 && good === 0) box.classList.add('off'); })
+        .addTo(map);
+      L.marker([lat,lng], { interactive:false, keyboard:false,
+        icon: L.divIcon({ className:'map-pin', iconSize:[0,0], html:'<i></i><b>' + box.getAttribute('data-name') + '</b>' }) }).addTo(map);
+      map.attributionControl.setPrefix(false);
+      window.__map = map;
+    }
+    var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'lib/leaflet.css'; document.head.appendChild(css);
+    var js = document.createElement('script'); js.src = 'lib/leaflet.js'; js.onload = init; js.onerror = function(){ box.classList.add('off'); };
+    document.body.appendChild(js);
+  })();
+
+  /* ---- 인트로: 붓글씨가 한 획씩 써지는 애니메이션 ----
+     lib/intro.png 의 왼쪽 절반은 글씨 모양, 오른쪽 절반은 각 점이 써지는 시각이다.
+     시간이 흐르는 만큼 그 시각이 지난 점만 그려서, 붓이 지나가는 순서대로 나타나게 한다 */
+  (function(){
+    var intro = document.getElementById('intro');
+    if(!intro) return;
+    var root = document.documentElement, cv = document.getElementById('introCv'), finished = false, raf = 0;
+    var WRITE = 3400, HOLD = 900, SOFT = 240, TMAX = 65000;   /* 쓰는 시간(ms), 다 쓴 뒤 머무는 시간(ms), 붓끝 번짐 */
+    function finish(){
+      if(finished) return; finished = true;
+      if(raf) cancelAnimationFrame(raf);
+      try{ sessionStorage.setItem('introSeen','1'); }catch(e){}
+      intro.classList.add('out'); root.classList.remove('intro-on');
+      setTimeout(function(){ if(intro.parentNode) intro.parentNode.removeChild(intro); }, 1000);
+    }
+    intro.addEventListener('click', finish);            /* 누르면 바로 넘어간다 */
+    var safety = setTimeout(finish, 9000);              /* 그림을 못 불러와도 화면이 막히지 않게 */
+    var img = new Image();
+    img.onerror = finish;
+    img.onload = function(){
+      try{
+        var w = img.width/2, h = img.height, tmp = document.createElement('canvas');
+        tmp.width = img.width; tmp.height = h;
+        var tc = tmp.getContext('2d'); tc.drawImage(img, 0, 0);
+        var src = tc.getImageData(0, 0, img.width, h).data;
+        cv.width = w; cv.height = h;
+        var ctx = cv.getContext('2d'), out = ctx.createImageData(w, h), od = out.data;
+        var idx = [], al = [], tm = [];
+        for(var y = 0; y < h; y++){ for(var x = 0; x < w; x++){
+          var a = src[(y*img.width + x)*4];
+          if(a > 3){ var i = y*w + x, q = (y*img.width + x + w)*4; idx.push(i); al.push(a); tm.push(src[q]*256 + src[q+1]);
+            od[i*4] = 43; od[i*4+1] = 39; od[i*4+2] = 36; }
+        }}
+        var n = idx.length, t0 = 0;
+        function frame(now){
+          if(finished) return;
+          if(!t0) t0 = now;
+          var cur = (now - t0)/WRITE*(TMAX + SOFT);
+          for(var k = 0; k < n; k++){
+            var v = (cur - tm[k])/SOFT;
+            od[idx[k]*4+3] = v <= 0 ? 0 : (v >= 1 ? al[k] : al[k]*v);
+          }
+          ctx.putImageData(out, 0, 0);
+          if(now - t0 < WRITE){ raf = requestAnimationFrame(frame); }
+          else { clearTimeout(safety); setTimeout(finish, HOLD); }
+        }
+        setTimeout(function(){ raf = requestAnimationFrame(frame); }, 350);
+      }catch(e){ finish(); }
+    };
+    img.src = 'lib/intro.png';
+  })();
+
+  /* ---- 연락하기 ---- */
+  (function(){
+    var sheet = document.getElementById('contact'), ask = document.getElementById('ask'), tel = '';
+    if(!sheet) return;
+    function show(el, on){ el.classList.toggle('on', on); document.body.style.overflow = (sheet.classList.contains('on') || ask.classList.contains('on')) ? 'hidden' : ''; }
+    document.getElementById('contactOpen').addEventListener('click', function(){ show(sheet, true); });
+    document.getElementById('contactClose').addEventListener('click', function(){ show(sheet, false); });
+    sheet.addEventListener('click', function(e){ if(e.target === sheet) show(sheet, false); });
+    [].forEach.call(sheet.querySelectorAll('.c-call'), function(b){
+      b.addEventListener('click', function(){
+        var d = atob(b.getAttribute('data-k')).split('').reverse().join('');
+        tel = d;
+        document.getElementById('askMsg').textContent = b.getAttribute('data-name') + ' 님께 전화를 거시겠습니까?';
+        document.getElementById('askNum').textContent = d.replace(/^(\d{3})(\d{3,4})(\d{4})$/, '$1-$2-$3');
+        show(ask, true);
+      });
+    });
+    document.getElementById('askNo').addEventListener('click', function(){ show(ask, false); });
+    ask.addEventListener('click', function(e){ if(e.target === ask) show(ask, false); });
+    document.getElementById('askYes').addEventListener('click', function(){ show(ask, false); if(tel) location.href = 'tel:' + tel; });
+  })();
+
+  /* ---- 함께한 시간 ---- */
+  (function(){
+    var el = document.getElementById('together');
+    if(!el) return;
+    var p = el.getAttribute('data-since').split('-'), start = new Date(+p[0], +p[1]-1, +p[2], 0, 0, 0);
+    function tick(){
+      var now = new Date();
+      if(now < start){ el.textContent = ''; return; }
+      var y = now.getFullYear() - start.getFullYear(), m = now.getMonth() - start.getMonth(), d = now.getDate() - start.getDate();
+      var hh = now.getHours(), mi = now.getMinutes(), ss = now.getSeconds();
+      if(d < 0){ m--; d += new Date(now.getFullYear(), now.getMonth(), 0).getDate(); }
+      if(m < 0){ y--; m += 12; }
+      el.innerHTML = '<b>' + y + '</b>년<b>' + m + '</b>개월<b>' + d + '</b>일<br><b>' + hh + '</b>시간<b>' + mi + '</b>분<b>' + ss + '</b>초';
+    }
+    tick(); setInterval(tick, 1000);
+  })();
+
+  /* ---- 배경음악 ---- */
+  /* 곡 파일을 넣으면 여기에 파일 이름을 적는다. 비어 있으면 음악 버튼이 나오지 않는다 */
+  var BGM_SRC = 'bgm.mp3';
+  (function(){
+    var audio = document.getElementById('bgm'), btn = document.getElementById('bgmBtn');
+    if(!BGM_SRC || !audio || !btn) return;
+    audio.src = BGM_SRC; audio.volume = 0.6; btn.hidden = false;
+    var want = true, started = false;        /* want: 사용자가 켜 둔 상태인지 */
+    function ui(){ btn.classList.toggle('off', audio.paused); }
+    function play(){ var p = audio.play(); if(p && p.then) p.then(function(){ started = true; ui(); }).catch(function(){ ui(); }); }
+    audio.addEventListener('play', ui); audio.addEventListener('pause', ui);
+    /* 폰 브라우저는 화면을 한 번 건드린 뒤에만 소리를 낼 수 있어서, 첫 터치에 재생을 시작한다 */
+    function first(e){
+      if(started || !want) return;
+      if(e && e.target && e.target.closest && e.target.closest('#bgmBtn')) return;
+      play();
+    }
+    ['touchend','click','keydown'].forEach(function(t){ document.addEventListener(t, first, {passive:true}); });
+    btn.addEventListener('click', function(){
+      if(audio.paused){ want = true; play(); } else { want = false; audio.pause(); }
+    });
+    document.addEventListener('visibilitychange', function(){
+      if(document.hidden){ audio.pause(); } else if(want && started){ play(); }
+    });
+  })();
 })();
 </script>
 </body>
