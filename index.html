@@ -296,7 +296,7 @@ footer{
 .intro{position:fixed;inset:0;z-index:300;background:var(--bg);display:flex;align-items:center;justify-content:center;
   transition:opacity .9s ease;}
 .intro.out{opacity:0;pointer-events:none;}
-.intro canvas{width:min(80vw,340px);height:auto;display:block;margin-top:-6vh;}
+.intro canvas{width:min(86vw,380px);height:auto;display:block;margin-top:-6vh;}
 html.intro-on,html.intro-on body{overflow:hidden;height:100%;}
 html.intro-on .reveal.on{opacity:0;transform:translateY(22px);}
 
@@ -327,13 +327,13 @@ html.intro-on .reveal.on{opacity:0;transform:translateY(22px);}
 .ask button{padding:13px 6px;font-family:inherit;font-size:13.5px;border-radius:2px;cursor:pointer;border:1px solid var(--line);background:var(--bg);color:var(--ink-soft);}
 .ask .ok{background:var(--accent);border-color:var(--accent);color:#fff;}
 
-/* ---------- 함께한 시간 ---------- */
-.together{background:var(--bg);text-align:center;}
-.together .sec-title{margin-bottom:22px;}
-.together .since{font-size:12.5px;color:var(--ink-faint);letter-spacing:.06em;margin-bottom:14px;}
-.together .cnt{font-size:16px;color:var(--ink);letter-spacing:.02em;line-height:1.9;font-variant-numeric:tabular-nums;}
-.together .cnt b{font-weight:400;color:var(--accent);font-size:19px;margin:0 1px 0 5px;}
+/* ---------- 함께한 시간(달력 아래) ---------- */
+.together{margin-top:26px;padding-top:24px;border-top:1px solid var(--line);text-align:center;}
+.together .lbl{font-size:12.5px;color:var(--ink-soft);letter-spacing:.14em;margin-bottom:10px;}
+.together .cnt{font-size:15px;color:var(--ink);letter-spacing:.02em;line-height:1.9;font-variant-numeric:tabular-nums;}
+.together .cnt b{font-weight:400;color:var(--accent);font-size:18px;margin:0 1px 0 5px;}
 .together .cnt b:first-child{margin-left:0;}
+.together .since{font-size:11.5px;color:var(--ink-faint);letter-spacing:.08em;margin-top:8px;}
 
 /* ---------- 상단 바 · 떠 있는 버튼 ---------- */
 .topbar{
@@ -373,7 +373,7 @@ body.lb-open .topbar,body.lb-open .fab,body.lb-open .bgm-btn{visibility:hidden;}
 </head>
 <body>
 <!-- 인트로: "저희 결혼합니다" 붓글씨가 한 획씩 써진다 -->
-<div class="intro" id="intro"><canvas id="introCv" width="1000" height="257" aria-label="저희 결혼합니다"></canvas></div>
+<div class="intro" id="intro"><canvas id="introCv" width="1000" height="201" aria-label="저희 결혼합니다"></canvas></div>
 <script>
 /* 같은 탭에서 이미 본 경우에는 인트로를 건너뛴다 */
 (function(){var seen=false;try{seen=sessionStorage.getItem('introSeen')==='1';}catch(e){}
@@ -471,6 +471,11 @@ if(seen||rm){el.parentNode.removeChild(el);}else{document.documentElement.classL
     <div class="cal-foot reveal">
       <strong class="serif">2027년 3월 7일 일요일 오전 11시 30분</strong>
       <div class="dday latin" id="dday"></div>
+    </div>
+    <div class="together reveal">
+      <div class="lbl">함께한 시간</div>
+      <div class="cnt serif" id="together" data-since="2019-05-17"></div>
+      <div class="since latin">SINCE 2019. 05. 17</div>
     </div>
   </section>
 
@@ -585,14 +590,6 @@ if(seen||rm){el.parentNode.removeChild(el);}else{document.documentElement.classL
   </section>
 
   <!-- ============ FOOTER ============ -->
-  <!-- ============ 함께한 시간 ============ -->
-  <section class="together">
-    <div class="eyebrow reveal">Together</div>
-    <h2 class="sec-title serif reveal">함께한 시간</h2>
-    <div class="since reveal">2019. 05. 17 부터</div>
-    <div class="cnt serif reveal" id="together" data-since="2019-05-17"></div>
-  </section>
-
   <footer>
     <div class="foot-names serif">정명헌 · 곽호영</div>
     <div class="foot-date latin">2027 . 03 . 07</div>
@@ -860,21 +857,32 @@ if(seen||rm){el.parentNode.removeChild(el);}else{document.documentElement.classL
 
   /* ---- 인트로: 붓글씨가 한 획씩 써지는 애니메이션 ----
      lib/intro.png 의 왼쪽 절반은 글씨 모양, 오른쪽 절반은 각 점이 써지는 시각이다.
-     시간이 흐르는 만큼 그 시각이 지난 점만 그려서, 붓이 지나가는 순서대로 나타나게 한다 */
+     시간이 흐르는 만큼 그 시각이 지난 점만 그려서, 붓이 지나가는 순서대로 나타나게 한다. */
   (function(){
     var intro = document.getElementById('intro');
     if(!intro) return;
-    var root = document.documentElement, cv = document.getElementById('introCv'), finished = false, raf = 0;
-    var WRITE = 3400, HOLD = 900, SOFT = 240, TMAX = 65000;   /* 쓰는 시간(ms), 다 쓴 뒤 머무는 시간(ms), 붓끝 번짐 */
+    var root = document.documentElement, cv = document.getElementById('introCv');
+    var WRITE = 3600, HOLD = 1000, SOFT = 240, TMAX = 65000;   /* 쓰는 시간(ms), 다 쓴 뒤 머무는 시간(ms), 붓끝 번짐 */
+    var state = 'load', raf = 0, draw = null, startedAt = 0;
     function finish(){
-      if(finished) return; finished = true;
+      if(state === 'done') return; state = 'done';
       if(raf) cancelAnimationFrame(raf);
       try{ sessionStorage.setItem('introSeen','1'); }catch(e){}
       intro.classList.add('out'); root.classList.remove('intro-on');
       setTimeout(function(){ if(intro.parentNode) intro.parentNode.removeChild(intro); }, 1000);
+      if(window.__bgm) window.__bgm.start();                     /* 글씨가 끝나면 배경음악 시작 */
     }
-    intro.addEventListener('click', finish);            /* 누르면 바로 넘어간다 */
-    var safety = setTimeout(finish, 9000);              /* 그림을 못 불러와도 화면이 막히지 않게 */
+    function begin(){
+      if(state !== 'ready') return;
+      state = 'run'; startedAt = Date.now();
+      if(draw){ raf = requestAnimationFrame(draw); } else { finish(); }
+    }
+    /* 쓰는 도중 화면을 누르면 건너뛴다 */
+    intro.addEventListener('click', function(){
+      if(state === 'run' && Date.now() - startedAt > 300){ finish(); }
+    });
+    var safety = setTimeout(function(){ if(state === 'load') finish(); }, 9000);   /* 그림을 못 불러와도 화면이 막히지 않게 */
+    function ready(){ state = 'ready'; clearTimeout(safety); begin(); }
     var img = new Image();
     img.onerror = finish;
     img.onload = function(){
@@ -889,11 +897,11 @@ if(seen||rm){el.parentNode.removeChild(el);}else{document.documentElement.classL
         for(var y = 0; y < h; y++){ for(var x = 0; x < w; x++){
           var a = src[(y*img.width + x)*4];
           if(a > 3){ var i = y*w + x, q = (y*img.width + x + w)*4; idx.push(i); al.push(a); tm.push(src[q]*256 + src[q+1]);
-            od[i*4] = 43; od[i*4+1] = 39; od[i*4+2] = 36; }
+            od[i*4] = 51; od[i*4+1] = 46; od[i*4+2] = 42; }
         }}
         var n = idx.length, t0 = 0;
-        function frame(now){
-          if(finished) return;
+        draw = function(now){
+          if(state !== 'run') return;
           if(!t0) t0 = now;
           var cur = (now - t0)/WRITE*(TMAX + SOFT);
           for(var k = 0; k < n; k++){
@@ -901,10 +909,10 @@ if(seen||rm){el.parentNode.removeChild(el);}else{document.documentElement.classL
             od[idx[k]*4+3] = v <= 0 ? 0 : (v >= 1 ? al[k] : al[k]*v);
           }
           ctx.putImageData(out, 0, 0);
-          if(now - t0 < WRITE){ raf = requestAnimationFrame(frame); }
-          else { clearTimeout(safety); setTimeout(finish, HOLD); }
-        }
-        setTimeout(function(){ raf = requestAnimationFrame(frame); }, 350);
+          if(now - t0 < WRITE){ raf = requestAnimationFrame(draw); }
+          else { setTimeout(finish, HOLD); }
+        };
+        setTimeout(ready, 300);
       }catch(e){ finish(); }
     };
     img.src = 'lib/intro.png';
@@ -950,19 +958,24 @@ if(seen||rm){el.parentNode.removeChild(el);}else{document.documentElement.classL
   })();
 
   /* ---- 배경음악 ---- */
-  /* 곡 파일을 넣으면 여기에 파일 이름을 적는다. 비어 있으면 음악 버튼이 나오지 않는다 */
+  /* 곡 파일 이름. 비어 있으면 음악 버튼이 나오지 않는다 */
   var BGM_SRC = 'bgm.mp3';
   (function(){
     var audio = document.getElementById('bgm'), btn = document.getElementById('bgmBtn');
     if(!BGM_SRC || !audio || !btn) return;
-    audio.src = BGM_SRC; audio.volume = 0.6; btn.hidden = false;
-    var want = true, started = false;        /* want: 사용자가 켜 둔 상태인지 */
+    audio.src = BGM_SRC; btn.hidden = false;      /* 음량은 파일 자체를 줄여 뒀다(아이폰은 코드로 음량을 바꿀 수 없다) */
+    var want = true, started = false;             /* want: 사용자가 켜 둔 상태인지 */
+    function introOn(){ return document.documentElement.classList.contains('intro-on'); }
     function ui(){ btn.classList.toggle('off', audio.paused); }
-    function play(){ var p = audio.play(); if(p && p.then) p.then(function(){ started = true; ui(); }).catch(function(){ ui(); }); }
+    function play(){
+      var p = audio.play();
+      if(p && p.then) p.then(function(){ started = true; ui(); }).catch(function(){ ui(); });
+    }
     audio.addEventListener('play', ui); audio.addEventListener('pause', ui);
-    /* 폰 브라우저는 화면을 한 번 건드린 뒤에만 소리를 낼 수 있어서, 첫 터치에 재생을 시작한다 */
+    /* 폰 브라우저는 화면을 한 번 건드린 뒤에만 소리를 낼 수 있어서, 첫 터치에 재생을 시작한다.
+       인트로가 떠 있는 동안에는 시작하지 않고, 인트로가 끝날 때 시작한다 */
     function first(e){
-      if(started || !want) return;
+      if(started || !want || introOn()) return;
       if(e && e.target && e.target.closest && e.target.closest('#bgmBtn')) return;
       play();
     }
@@ -973,6 +986,9 @@ if(seen||rm){el.parentNode.removeChild(el);}else{document.documentElement.classL
     document.addEventListener('visibilitychange', function(){
       if(document.hidden){ audio.pause(); } else if(want && started){ play(); }
     });
+    window.__bgm = {
+      start: function(){ if(want && !started){ audio.muted = false; play(); } }
+    };
   })();
 })();
 </script>
