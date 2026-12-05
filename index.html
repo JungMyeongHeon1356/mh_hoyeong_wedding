@@ -108,17 +108,17 @@ section{padding:74px 30px;}
 }
 .hero-season{font-size:12px;letter-spacing:.3em;color:var(--accent);margin-bottom:20px;}
 .hero-names{
-  font-size:33px;line-height:1.45;font-weight:400;letter-spacing:.04em;
+  font-size:clamp(25px,7.6vw,31px);line-height:1.45;font-weight:400;letter-spacing:.04em;
+  white-space:nowrap;display:flex;align-items:center;justify-content:center;
 }
 .hero-names .amp{
-  display:block;font-size:15px;color:var(--accent-soft);margin:4px 0;
-  color:var(--accent);opacity:.7;letter-spacing:.2em;
+  font-size:.46em;color:var(--accent);opacity:.7;letter-spacing:.2em;margin:0 .95em 0 1.15em;position:relative;top:-.28em;
 }
 .hero-meta{
   margin-top:26px;padding-top:22px;border-top:1px solid var(--line);
   display:inline-block;
 }
-.hero-date{font-size:15px;letter-spacing:.08em;color:var(--ink);}
+.hero-date{font-size:clamp(13px,3.9vw,15px);letter-spacing:.05em;color:var(--ink);white-space:nowrap;}
 .hero-place{font-size:13px;color:var(--ink-soft);margin-top:5px;letter-spacing:.02em;}
 
 /* ---------- 인사말 ---------- */
@@ -145,7 +145,7 @@ section{padding:74px 30px;}
 /* ---------- 캘린더 ---------- */
 .calendar{background:var(--bg);}
 .cal-head{text-align:center;margin-bottom:26px;}
-.cal-month{font-size:13px;letter-spacing:.28em;color:var(--accent);}
+.cal-month{font-size:14px;letter-spacing:.12em;color:var(--accent);}
 table.cal{width:100%;border-collapse:collapse;max-width:330px;margin:0 auto;}
 table.cal th{
   font-size:11px;font-weight:400;color:var(--ink-faint);padding-bottom:14px;letter-spacing:.1em;
@@ -280,7 +280,7 @@ footer{
   background:var(--bg);text-align:center;padding:56px 30px 70px;border-top:1px solid var(--line);
 }
 .foot-names{font-size:15px;letter-spacing:.1em;margin-bottom:10px;}
-.foot-date{font-size:11.5px;color:var(--ink-faint);letter-spacing:.2em;}
+.foot-date{font-size:12px;color:var(--ink-faint);letter-spacing:.08em;}
 .share{
   margin-top:30px;display:flex;gap:8px;justify-content:center;
 }
@@ -330,13 +330,13 @@ html.intro-on .reveal.on{opacity:0;transform:translateY(22px);}
 .ask button{padding:13px 6px;font-family:inherit;font-size:13.5px;border-radius:2px;cursor:pointer;border:1px solid var(--line);background:var(--bg);color:var(--ink-soft);}
 .ask .ok{background:var(--accent);border-color:var(--accent);color:#fff;}
 
-/* ---------- 함께한 시간(달력 아래) ---------- */
-.together{margin-top:26px;padding-top:24px;border-top:1px solid var(--line);text-align:center;}
+/* ---------- 함께한 시간(Invitation 맨 앞) ---------- */
+.together{margin:22px 0 26px;text-align:center;}
 .together .lbl{font-size:12.5px;color:var(--ink-soft);letter-spacing:.14em;margin-bottom:10px;}
 .together .cnt{font-size:15px;color:var(--ink);letter-spacing:.02em;line-height:1.9;font-variant-numeric:tabular-nums;}
 .together .cnt b{font-weight:400;color:var(--accent);font-size:18px;margin:0 1px 0 5px;}
 .together .cnt b:first-child{margin-left:0;}
-.together .since{font-size:11.5px;color:var(--ink-faint);letter-spacing:.08em;margin-top:8px;}
+.together .since{font-size:12px;color:var(--ink-faint);letter-spacing:.04em;margin-top:6px;}
 
 /* ---------- 상단 바 · 떠 있는 버튼 ---------- */
 .topbar{
@@ -396,12 +396,10 @@ if(seen||rm){el.parentNode.removeChild(el);}else{document.documentElement.classL
     <div class="hero-copy">
       <div class="hero-season latin reveal">THE SPRING WE BLOOM</div>
       <h1 class="hero-names serif reveal">
-        정명헌
-        <span class="amp latin">AND</span>
-        곽호영
+        <span>정명헌</span><span class="amp latin">AND</span><span>곽호영</span>
       </h1>
       <div class="hero-meta reveal">
-        <div class="hero-date serif">2027. 03. 07. 일요일 오전 11시 30분</div>
+        <div class="hero-date serif">2027년 3월 7일 일요일 오전 11시 30분</div>
         <div class="hero-place">청주 메리다웨딩컨벤션 3층 셀레스티아홀</div>
       </div>
     </div>
@@ -410,6 +408,11 @@ if(seen||rm){el.parentNode.removeChild(el);}else{document.documentElement.classL
   <!-- ============ 인사말 ============ -->
   <section class="greeting">
     <div class="eyebrow reveal">Invitation</div>
+    <div class="together reveal">
+      <div class="lbl">함께한 시간</div>
+      <div class="cnt serif" id="together" data-since="2019-05-17"></div>
+      <div class="since">2019년 5월 17일부터</div>
+    </div>
     <div class="rule reveal" style="margin-bottom:34px"></div>
     <p class="lead serif reveal">
       꽃이 피어나기 시작하는 봄,<br>
@@ -457,7 +460,7 @@ if(seen||rm){el.parentNode.removeChild(el);}else{document.documentElement.classL
   <!-- ============ 캘린더 ============ -->
   <section class="calendar">
     <div class="cal-head reveal">
-      <div class="cal-month latin">MARCH 2027</div>
+      <div class="cal-month serif">2027년 3월</div>
     </div>
     <table class="cal reveal">
       <thead>
@@ -474,11 +477,6 @@ if(seen||rm){el.parentNode.removeChild(el);}else{document.documentElement.classL
     <div class="cal-foot reveal">
       <strong class="serif">2027년 3월 7일 일요일 오전 11시 30분</strong>
       <div class="dday" id="dday"><div class="lbl" id="ddayLbl"></div><div class="cnt serif" id="ddayCnt"></div></div>
-    </div>
-    <div class="together reveal">
-      <div class="lbl">함께한 시간</div>
-      <div class="cnt serif" id="together" data-since="2019-05-17"></div>
-      <div class="since latin">SINCE 2019. 05. 17</div>
     </div>
   </section>
 
@@ -595,7 +593,7 @@ if(seen||rm){el.parentNode.removeChild(el);}else{document.documentElement.classL
   <!-- ============ FOOTER ============ -->
   <footer>
     <div class="foot-names serif">정명헌 · 곽호영</div>
-    <div class="foot-date latin">2027 . 03 . 07</div>
+    <div class="foot-date serif">2027년 3월 7일</div>
     <div class="share">
       <button class="btn" id="shareBtn">청첩장 공유하기</button>
     </div>
