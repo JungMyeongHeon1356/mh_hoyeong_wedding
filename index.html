@@ -87,10 +87,10 @@ section{padding:74px 30px;}
   background:var(--surface);
 }
 .hero-photo{
-  position:relative;width:100%;aspect-ratio:3/4;overflow:hidden;
+  position:relative;width:100%;aspect-ratio:1200/1041;overflow:hidden;
   background:linear-gradient(160deg,#EFEAE2 0%,#E3DCD1 55%,#D9D0C2 100%);
 }
-.hero-photo img{width:100%;height:100%;object-fit:cover;object-position:50% 70%;display:block;}
+.hero-photo img{width:100%;height:100%;object-fit:cover;object-position:50% 50%;display:block;}
 .hero-photo .ph{
   position:absolute;inset:0;display:flex;flex-direction:column;
   align-items:center;justify-content:center;gap:10px;color:#B3A794;
@@ -98,12 +98,11 @@ section{padding:74px 30px;}
 .hero-photo .ph svg{width:40px;height:40px;opacity:.55;}
 .hero-photo .ph span{font-size:11px;letter-spacing:.18em;}
 .hero-veil{
-  position:absolute;left:0;right:0;bottom:0;height:55%;
-  background:linear-gradient(to bottom,rgba(250,248,245,0) 0%,rgba(250,248,245,.55) 55%,var(--bg) 100%);
+  display:none;   /* 사진을 가리지 않도록 흰 그라데이션은 쓰지 않는다 */
   pointer-events:none;
 }
 .hero-copy{
-  position:relative;margin-top:-72px;padding:0 30px 60px;text-align:center;z-index:2;
+  position:relative;margin-top:0;padding:34px 30px 60px;text-align:center;z-index:2;
 }
 .hero-season{font-size:12px;letter-spacing:.3em;color:var(--accent);margin-bottom:20px;}
 .hero-names{
@@ -163,9 +162,11 @@ table.cal td.mark span{
   font-size:14px;color:var(--ink-soft);letter-spacing:.03em;
 }
 .cal-foot strong{color:var(--ink);font-weight:400;}
-.dday{
-  margin-top:14px;font-size:12.5px;color:var(--accent);letter-spacing:.06em;
-}
+.dday{margin-top:18px;}
+.dday .lbl{font-size:12.5px;color:var(--ink-soft);letter-spacing:.14em;margin-bottom:8px;}
+.dday .cnt{font-size:15px;color:var(--ink);letter-spacing:.02em;line-height:1.9;font-variant-numeric:tabular-nums;}
+.dday .cnt b{font-weight:400;color:var(--accent);font-size:18px;margin:0 1px 0 5px;}
+.dday .cnt b:first-child{margin-left:0;}
 
 /* ---------- 갤러리 ---------- */
 .gallery{background:var(--surface);}
@@ -386,7 +387,7 @@ if(seen||rm){el.parentNode.removeChild(el);}else{document.documentElement.classL
   <!-- ============ HERO ============ -->
   <header class="hero">
     <div class="hero-photo">
-      <img src="photos/main.jpg" alt="정명헌 곽호영" width="1200" height="1798" fetchpriority="high">
+      <img src="photos/main.jpg" alt="정명헌 곽호영" width="1200" height="1041" fetchpriority="high">
       <div class="hero-veil"></div>
     </div>
 
@@ -470,7 +471,7 @@ if(seen||rm){el.parentNode.removeChild(el);}else{document.documentElement.classL
     </table>
     <div class="cal-foot reveal">
       <strong class="serif">2027년 3월 7일 일요일 오전 11시 30분</strong>
-      <div class="dday latin" id="dday"></div>
+      <div class="dday" id="dday"><div class="lbl" id="ddayLbl"></div><div class="cnt serif" id="ddayCnt"></div></div>
     </div>
     <div class="together reveal">
       <div class="lbl">함께한 시간</div>
@@ -660,17 +661,28 @@ if(seen||rm){el.parentNode.removeChild(el);}else{document.documentElement.classL
     io.observe(el);
   });
 
-  /* ---- D-day ---- */
-  var wedding = new Date(2027,2,7,11,30,0);
-  var el = document.getElementById('dday');
-  if(el){
-    var today = new Date(); today.setHours(0,0,0,0);
-    var d0 = new Date(2027,2,7);
-    var diff = Math.round((d0 - today)/86400000);
-    el.textContent = diff > 0 ? ('D - ' + diff)
-                   : diff === 0 ? 'THE DAY'
-                   : ('D + ' + Math.abs(diff));
-  }
+  /* ---- 결혼식까지 남은 시간 (일 · 시간 · 분 · 초가 줄어든다) ---- */
+  (function(){
+    var lbl = document.getElementById('ddayLbl'), cnt = document.getElementById('ddayCnt');
+    if(!lbl || !cnt) return;
+    var wedding = Date.UTC(2027, 2, 7, 2, 30, 0);        /* 2027-03-07 11:30 한국 시간 */
+    var timer = 0;
+    function two(n){ return n < 10 ? '0' + n : '' + n; }
+    function tick(){
+      var left = wedding - Date.now();
+      if(left > 0){
+        var s = Math.floor(left/1000), d = Math.floor(s/86400), h = Math.floor(s%86400/3600), m = Math.floor(s%3600/60), ss = s%60;
+        lbl.textContent = '결혼식까지';
+        cnt.innerHTML = '<b>' + d + '</b>일<b>' + two(h) + '</b>시간<b>' + two(m) + '</b>분<b>' + two(ss) + '</b>초';
+      } else {
+        var days = Math.floor(-left/86400000);
+        lbl.textContent = '';
+        cnt.innerHTML = days < 1 ? '오늘, 결혼합니다' : '결혼한 지 <b>' + days + '</b>일';
+        if(days >= 1 && timer){ clearInterval(timer); timer = 0; }
+      }
+    }
+    tick(); timer = setInterval(tick, 1000);
+  })();
 
   /* ---- 토스트 ---- */
   var toast = document.getElementById('toast'), toastTimer;
@@ -949,12 +961,11 @@ if(seen||rm){el.parentNode.removeChild(el);}else{document.documentElement.classL
       var now = new Date();
       if(now < start){ el.textContent = ''; return; }
       var y = now.getFullYear() - start.getFullYear(), m = now.getMonth() - start.getMonth(), d = now.getDate() - start.getDate();
-      var hh = now.getHours(), mi = now.getMinutes(), ss = now.getSeconds();
       if(d < 0){ m--; d += new Date(now.getFullYear(), now.getMonth(), 0).getDate(); }
       if(m < 0){ y--; m += 12; }
-      el.innerHTML = '<b>' + y + '</b>년<b>' + m + '</b>개월<b>' + d + '</b>일<br><b>' + hh + '</b>시간<b>' + mi + '</b>분<b>' + ss + '</b>초';
+      el.innerHTML = '<b>' + y + '</b>년<b>' + m + '</b>개월<b>' + d + '</b>일';
     }
-    tick(); setInterval(tick, 1000);
+    tick(); setInterval(tick, 60000);
   })();
 
   /* ---- 배경음악 ---- */
